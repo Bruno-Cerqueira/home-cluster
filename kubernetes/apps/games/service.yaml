@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: webtop-service
+  namespace: games
+spec:
+  type: NodePort
+  selector:
+    app: webtop
+  ports:
+    - name: https-web
+      protocol: TCP
+      port: 3001
+      targetPort: 3001
+      nodePort: 32000 # <--- Porta para digitar no navegador
+    - name: websocket-video
+      protocol: TCP
+      port: 8082 # <--- Porta interna vital para o streaming de vídeo
+      targetPort: 8082
+      nodePort: 32082 # <--- Abre o caminho para o WebRTC passar pelo NodePort
+
