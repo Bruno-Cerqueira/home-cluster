@@ -13,9 +13,11 @@ spec:
       labels:
         app: webtop
     spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
       containers:
         - name: webtop
-          image: docker.io/library/webtop-games:v3
+          image: docker.io/library/webtop-games:v2
           imagePullPolicy: Never
           securityContext:
             privileged: true
@@ -30,38 +32,83 @@ spec:
               value: "1000"
             - name: TZ
               value: "America/Sao_Paulo"
+            - name: PASSWORD
+              value: "1234"
+            - name: SCREEN_WIDTH
+              value: "1920"
+            - name: SCREEN_HEIGHT
+              value: "1080"
+            # Intel HD 4000 necesita este backend normalmente
+            - name: LIBVA_DRIVER_NAME
+              value: "i965"
           ports:
-            - containerPort: 3001
-              name: http-port
-            - containerPort: 8082
-              name: video-port
+            # Webtop
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+            # Sunshine Web UI / pairing
+            - name: sunshine-tcp
+              containerPort: 47984
+              protocol: TCP
+            - name: sunshine-pair
+              containerPort: 47989
+              protocol: TCP
+            - name: sunshine-web
+              containerPort: 47990
+              protocol: TCP
+            - name: sunshine-https
+              containerPort: 48010
+              protocol: TCP
+            # Sunshine streaming
+            - name: sunshine-video
+              containerPort: 47998
+              protocol: UDP
+            - name: sunshine-audio
+              containerPort: 47999
+              protocol: UDP
+            - name: sunshine-input
+              containerPort: 48000
+              protocol: UDP
+            - name: sunshine-discov
+              containerPort: 48002
+              protocol: UDP
           resources:
             requests:
-              memory: "512Mi" # RAM mínima garantida para o Webtop iniciar
-              cpu: "500m"
+              memory: "512Mi"
+              cpu: "1000m"
             limits:
-              memory: "2Gi" # RAM máxima que ele pode usar (deixa o resto livre)
-              cpu: "2000m"
+              memory: "3Gi"
+              cpu: "3000m"
           volumeMounts:
-            - mountPath: /dev/input
-              name: mandos-servidor
-            - mountPath: /config # 💾 <--- AQUÍ SE GUARDA LA CONFIGURACIÓN Y LOS FLATPAKS
-              name: webtop-config
-            - mountPath: /config/Desktop/juegos
-              name: carpeta-juegos
+            # Config persistente de webtop
+            - name: webtop-config
+              mountPath: /config
+            # Juegos
+            - name: carpeta-juegos
+              mountPath: /config/Desktop/juegos
               subPath: juegos
-            - mountPath: /dev/shm
-              name: memoria-grafica-virtual
+            # Memoria compartida para emuladores
+            - name: memoria-grafica-virtual
+              mountPath: /dev/shm
+            # Mandos USB
+            - name: mandos-servidor
+              mountPath: /dev/input
+            # GPU Intel
+            - name: dri
+              mountPath: /dev/dri
       volumes:
-        - name: mandos-servidor
+        - name: webtop-config
           hostPath:
-            path: /dev/input
+            path: /home/family/webtop_config
         - name: carpeta-juegos
           hostPath:
             path: /home/family/juegos
         - name: memoria-grafica-virtual
           emptyDir:
             medium: Memory
-        - name: webtop-config # 📂 <--- CONECTA EL CONTENEDOR CON TU DISCO FÍSICO
+        - name: mandos-servidor
           hostPath:
-            path: /home/family/webtop_config
+            path: /dev/input
+        - name: dri
+          hostPath:
+            path: /dev/dri

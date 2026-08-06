@@ -9,13 +9,57 @@ spec:
     app: webtop
   ports:
     - name: https-web
-      protocol: TCP
       port: 3001
       targetPort: 3001
-      nodePort: 32000 # <--- Porta para digitar no navegador
-    - name: websocket-video
       protocol: TCP
-      port: 8082 # <--- Porta interna vital para o streaming de vídeo
-      targetPort: 8082
-      nodePort: 32082 # <--- Abre o caminho para o WebRTC passar pelo NodePort
+      nodePort: 30001
 
+    # Sunshine TCP
+    - name: sunshine-tcp
+      port: 47984
+      targetPort: 47984
+      protocol: TCP
+      nodePort: 30784
+
+    - name: sunshine-pair
+      port: 47989
+      targetPort: 47989
+      protocol: TCP
+      nodePort: 30789
+
+    - name: sunshine-web
+      port: 47990
+      targetPort: 47990
+      protocol: TCP
+      nodePort: 30790
+
+    - name: sunshine-https
+      port: 48010
+      targetPort: 48010
+      protocol: TCP
+      nodePort: 30810
+
+    # Sunshine UDP
+    - name: sunshine-video
+      port: 47998
+      targetPort: 47998
+      protocol: UDP
+      nodePort: 30798
+
+    - name: sunshine-audio
+      port: 47999
+      targetPort: 47999
+      protocol: UDP
+      nodePort: 30799
+
+    - name: sunshine-input
+      port: 48000
+      targetPort: 48000
+      protocol: UDP
+      nodePort: 30800
+
+    - name: sunshine-discovery
+      port: 48002
+      targetPort: 48002
+      protocol: UDP
+      nodePort: 30802
