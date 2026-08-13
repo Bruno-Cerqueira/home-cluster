@@ -1,0 +1,15 @@
+FROM sunshine-base:1.0
+
+USER root
+
+RUN apt-get update && \
+    apt-get install -y \
+        mgba-qt && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV PATH="/usr/games:${PATH}"
+
+ENV XAPP=mgba-qt
+ENV XAPP_ARGS=""
+
+USER gow

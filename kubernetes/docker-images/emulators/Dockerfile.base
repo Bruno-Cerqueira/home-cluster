@@ -1,0 +1,46 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y \
+        curl \
+        wget \
+        gnupg \
+        ca-certificates \
+        xserver-xorg \
+        xinit \
+        x11-xserver-utils \
+        mesa-utils \
+        mesa-vulkan-drivers \
+        libgl1-mesa-dri \
+        pipewire \
+        pulseaudio-utils \
+        dbus \
+        sudo && \
+    printf 'allowed_users=anybody\nneeds_root_rights=yes\n' > /etc/X11/Xwrapper.config && \
+    rm -rf /var/lib/apt/lists/*
+
+# Crear usuario
+RUN useradd -ms /bin/bash gow && \
+    usermod -aG audio,video,input,render gow
+
+# Instalar Sunshine (descargando el .deb oficial)
+# Sustituye la URL por la versión estable que quieras fijar.
+RUN wget -O /tmp/sunshine.deb \
+    https://github.com/LizardByte/Sunshine/releases/latest/download/sunshine-ubuntu-24.04-amd64.deb && \
+    apt-get update && \
+    apt-get install -y /tmp/sunshine.deb && \
+    rm /tmp/sunshine.deb
+
+# Fix: Create the correct directory inside the user's home folder and append the setting to the file
+RUN mkdir -p /home/gow/.config/sunshine && \
+    echo 'csrf_allowed_origins = https://192.168.0.6:47990' >> /home/gow/.config/sunshine/sunshine.conf && \
+    chown -R gow:gow /home/gow/.config
+
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENV DISPLAY=:0
+
+ENTRYPOINT ["/entrypoint.sh"]
