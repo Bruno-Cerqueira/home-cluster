@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin
+  namespace: medias
+spec:
+  replicas: 1 # Altere para 0 via comando para economizar RAM quando não estiver usando
+  selector:
+    matchLabels:
+      app: jellyfin
+  template:
+    metadata:
+      labels:
+        app: jellyfin
+    spec:
+      containers:
+        - name: jellyfin
+          image: jellyfin/jellyfin:latest
+          ports:
+            - containerPort: 8096
+          volumeMounts:
+            # Pega a subpasta 'config' do seu HD e joga no '/config' do container
+            - name: media-raiz
+              mountPath: /config
+              subPath: config
+            # Pega a raiz '/media' do seu HD e mapeia no '/media' do container
+            - name: media-raiz
+              mountPath: /media
+      volumes:
+        - name: media-raiz
+          hostPath:
+            path: /home/family/media # <--- Pasta pai que contém as subpastas de mídias
+            type: Directory
