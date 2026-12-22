@@ -1,15 +1,3 @@
-#!/bin/bash
-#!set -e
-
-#!Xorg :0 -nolisten tcp &
-#!sleep 3
-
-#!sunshine &
-
-#!sleep 2
-
-#!exec "$XAPP" $XAPP_ARGS//
-#!/bin/bash
 set -e
 
 echo "=== Limpando travas antigas do X11 ==="
@@ -29,4 +17,8 @@ if ! ps aux | grep -v grep | grep -q Xorg; then
 fi
 
 echo "=== Iniciando Sunshine ==="
-exec sunshine
+exec sunshine  &
+
+sleep 3
+exec "$XAPP" $XAPP_ARGS//
+/bin/bash

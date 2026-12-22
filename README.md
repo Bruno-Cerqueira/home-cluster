@@ -7,7 +7,10 @@ Un laboratorio local de Kubernetes (K3s) diseñado para experimentar con desplie
 ```text
 .
 ├── apps/                 # Aplicaciones y cargas de trabajo (Workloads)
-│   ├── games/            # Entorno de juegos interactivo (NodePort)
+│   ├── emulators/            # Entorno de juegos
+interactivo (NodePort)
+│   └── medias/            # Entorno de media
+interactivo (NodePort)
 │   └── nginx/            # Servidor de pruebas web simple (ClusterIP)
 ├── docker-images/        # Código fuente e imágenes personalizadas locales
 ├── docs/                 # Guías de arquitectura, notas y troubleshooting
